@@ -101,6 +101,12 @@ Codex system、developer、sandbox 和审批约束始终优先。宿主差异只
 - 两项优化只减少工具往返，不改变 Agent 数量、依赖、证据、用户确认、failure propagation 或
   完成条件；无法安全合并时保持公共命令的原始读取顺序。
 
+### 3.2 输出预算与上下文控制
+
+- 父流程在 spawn message 中必须附带 `reference/tool-semantics.md` 的「输出预算」要求：搜索用 `rg -n` 加 `--max-count` 或 `| head -n`；读文件按 `sed -n 'a,bp'` 或符号定位分段读取，不整文件 `cat`；测试、lint、构建只保留失败摘要或尾部；单次命令输出控制在约 8K 字符内。
+- 子代理必须复用 context packet 与 `resolved_read_paths` 中的事实，不重复整仓扫描、不重读父流程已提供的章节，也不整篇加载大型 knowledge 叶子（按 `reference/loading-protocol.md` 第 7 节分段读取）。
+- 同一 `job_id` 在 fixed point、`prompt_source`、`read_scope` 未变化时不重复派发；复审或修复重跑只在代码、产物或固定点发生变化时进行。
+
 ## 4. Failure、fallback 与生命周期
 
 - 原生失败、取消、等待中或容量暂满沿用公共协议，不在本适配器中自动 retry 或内联。

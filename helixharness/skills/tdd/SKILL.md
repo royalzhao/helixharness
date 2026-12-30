@@ -55,3 +55,7 @@ TDD 只能继承已经建立的 HelixHarness 工作流上下文，以下二者�
 - passing output summary。
 
 摘要只保留能证明先红后绿的关键信息，不复制完整测试输出。不得在 TDD 循环中创建或更新 `verify-report.md`；Apply 在最终测试和双轴 Review 均通过后统一写入正式报告。文档、格式或无法表达为行为测试的配置变更只记录对应的确定性检查，不伪造 RED/GREEN 证据。
+
+## 输出预算
+
+本 Skill 的所有命令、搜索、读文件和测试输出遵守 `reference/tool-semantics.md` 的「输出预算」：搜索用 `rg -n` 加 `--max-count` 或 `| head -n`；读文件按 `sed -n 'a,bp'` 或符号定位分段读取，不整文件 `cat`，修改后只重读变更段或用 `git diff`；测试命令只运行当前单测文件或定向检查，输出保留失败摘要或尾部，长日志写临时文件后 `tail`；同一轮不重复运行完整测试套件；单次命令输出控制在约 8K 字符内。

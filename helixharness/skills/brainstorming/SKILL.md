@@ -66,6 +66,7 @@ disable-model-invocation: true
 
 ## 约束
 
+- 输出遵守 `reference/tool-semantics.md` 的「输出预算」：搜索加 `--max-count` 或 `| head`；读文件按行段定位，不整文件 `cat`；单次命令输出控制在约 8K 字符内
 - 如果明显只有一条路，不要硬凑很多选项
 - 不要默认推荐重写
 - 不要用模糊语言掩盖关键 tradeoff

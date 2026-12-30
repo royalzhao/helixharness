@@ -117,6 +117,15 @@ Bug Fix 必须先完成 `begin-repair` 与 `repair-rebind`。已有基线时，`
 
 缺少 docs 时如实声明后直接探索代码，不自动调用 Init 或 Status。最终验证和双轴 Review 前直接读取 `docs/hooks/cr-checklist.md`（若存在），它不走 index，并加入 Standards 来源。涉及数据库时禁止自动连接或查询真实数据库。
 
+## 输出预算与上下文控制
+
+本阶段所有命令、搜索、读文件、测试和派发子代理都遵守 `reference/tool-semantics.md` 的「输出预算」：
+
+- 搜索用 `rg -n` 加 `--max-count` 或 `| head -n`；读文件按 `sed -n 'a,bp'` 或符号定位分段读取，不整文件 `cat`；同一文件修改后只重读变更段或用 `git diff`。
+- 实现期间只运行当前单测文件或定向检查；完整测试套件只在第 4 节运行一次。测试、lint、构建输出保留失败摘要或尾部，长日志写临时文件。
+- 单次命令输出控制在约 8K 字符内；只读调查合并执行时，合并输出同样受限。
+- 派发子代理时在 spawn message 中附带同一输出预算要求；同一个 fixed point 下不重复派发相同 job，子代理复用父流程已读事实，不重复整仓扫描或重读同批文件。
+
 ## 3. HelixHarness TDD 实现
 
 完整读取并执行 `skills/tdd/SKILL.md`，复用第 2 节已加载的项目入口、Harness、Knowledge、Spec 与 Task 范围。按 `tasks.md` 的可执行 frontier 推进；每个 task 开始时设为 `in_progress`，完成相关验证后立即设为 `completed`，失败或外部前置不足时设为 `blocked` 并停止依赖它的 task。

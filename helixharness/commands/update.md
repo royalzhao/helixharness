@@ -134,6 +134,8 @@ HelixHarness 当前版本必须升级后才能继续：
 HelixHarness 已更新。请重启当前编程平台或新开会话，让新的 /helix:* 命令和捆绑资源完全生效。
 ```
 
+输出遵守 `reference/tool-semantics.md` 的「输出预算」：单次命令输出控制在约 8K 字符内，长日志只保留尾部摘要。
+
 宿主资源声明：`resources.runtime`、`resources.subagent_protocol`、`resources.telemetry_protocol`。
 
 

@@ -146,6 +146,15 @@ Workspace RepoJob 沿用父 Coordinator 显式传入的 `metrics_trigger`（根�
 
 选择暂不提交或传入 `--no-commit` 时保存 `apply_scope_commit_deferred=true` 并继续归档；第 4 节始终处理最终交付选择，把未提交的需求改动和本轮可提交的最终 eval-log 放在同一个选择中。没有可提交的 eval-log 时仍处理需求代码与推送选择。
 
+## 输出预算与上下文控制
+
+本阶段所有命令、搜索、读文件和知识候选准备都遵守 `reference/tool-semantics.md` 的「输出预算」：
+
+- 搜索用 `rg -n` 加 `--max-count` 或 `| head -n`；读文件按 `sed -n 'a,bp'` 或符号定位分段读取，不整文件 `cat`。
+- `docs/knowledge/` 叶子按 `reference/loading-protocol.md` 第 7 节分段读取，不整篇载入；只读 spec、tasks、evidence 和当前代码事实，不重新扫描整个仓库。
+- `archive-preflight`、`authorize-knowledge`、`finalize-preflight` 等脚本输出只保留结论与必要字段，不整段粘贴 JSON 回上下文。
+- 单次命令输出控制在约 8K 字符内。
+
 ## 3. 按需准备知识候选
 
 候选准备阶段只读。

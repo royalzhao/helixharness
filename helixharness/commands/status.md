@@ -64,4 +64,6 @@ $ARGUMENTS
 
 只读取规定的项目工件和门禁所需本地状态；不读取统计会话、网络服务或真实数据库，不修复、不写业务文件、不 commit/push。所有其他操作等待用户另行请求。
 
+输出遵守 `reference/tool-semantics.md` 的「输出预算」：只展示脚本回执中的必要字段，不整段粘贴 JSON，单次命令输出控制在约 8K 字符内。
+
 宿主资源声明：`resources.runtime`。

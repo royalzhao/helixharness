@@ -141,6 +141,10 @@ Reviewer 不得把 correctness、Spec 明确要求、当前任务引入的实际
 
 输出 fixed-point、Review HEAD、`review_scope_sha256`、两个分轴报告、稳定 Advisory ID 和 verdict，交回 HelixHarness Apply 生成 Evidence。Reviewer 不修改代码、不生成 Evidence、不询问用户，也不自行启动修复循环。
 
+## 输出预算
+
+本 Skill 及两个只读 Reviewer 子代理的所有命令、搜索、读文件和测试输出遵守 `reference/tool-semantics.md` 的「输出预算」：搜索用 `rg -n` 加 `--max-count` 或 `| head -n`；读文件按 `sed -n 'a,bp'` 或符号定位分段读取，不整文件 `cat`；diff 和测试输出只保留与 finding 相关的片段或失败摘要，长日志写临时文件后 `tail`；单次命令输出控制在约 8K 字符内。派发两个 Reviewer 时在 message 中附上同一输出预算要求；同一 fixed point 下不重复派发相同 Review 轴，复审只在代码或固定点变化后进行。
+
 ## 为什么分成两个轴
 
 一个变化可能通过其中一个轴，却在另一个轴失败：

@@ -1167,4 +1167,8 @@ $ARGUMENTS 输入
 | 同一个包名重复指定 | 自动去重，只保留一个 |
 | 交互中用户混用序号与包名 | 逐个解析、去重、按字母序回显确认 |
 | 参数中包含其他未知参数 | 忽略未知参数，只处理 4 个已定义参数 |
+## 输出预算
+
+本命令及派发的子代理在所有命令、搜索、文件读取和测试输出上遵守 `reference/tool-semantics.md` 的「输出预算」：`rg` / `grep` 带 `-n`、`--max-count` 或 `| head -n`；读文件按行段或符号定位，不整文件 `cat`；测试和构建输出只保留失败摘要或尾部，长日志写临时文件；单次命令输出控制在约 8K 字符内；派发子代理时在 spawn message 中附上同一输出预算要求。
+
 宿主资源声明：`resources.runtime`、`resources.subagent_protocol`、`resources.telemetry_protocol`、`resources.ut`。

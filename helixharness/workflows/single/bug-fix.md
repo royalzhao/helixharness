@@ -8,6 +8,10 @@ description: "Active Single Bug Fix：加载问题来源，追加 Repair Revisio
 
 进入单仓 Propose 或 Apply 子阶段时，从 Router 的 `plugin_stages` 传递对应阶段的 `plugin_execution`。若为 `enabled`，读取该项的 `plugin_runtime` 与 `workflow` 并执行对应边界，保留 Bug Fix 的原需求和修订身份；其余阶段沿用下文正文。
 
+## 输出预算与上下文控制
+
+本阶段所有命令、搜索、读文件和测试都遵守 `reference/tool-semantics.md` 的「输出预算」：搜索用 `rg -n` 加 `--max-count` 或 `| head -n`；读文件按 `sed -n 'a,bp'` 或符号定位分段读取，不整文件 `cat`；复现日志重定向临时文件后只读关键段；单次命令输出控制在约 8K 字符内；修改后只重读变更段或用 `git diff`。
+
 ## 1. Repair preflight
 
 在读取 description/path/URL、启动 telemetry 或业务写入前执行：

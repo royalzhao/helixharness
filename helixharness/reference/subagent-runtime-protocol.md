@@ -58,6 +58,7 @@ Contract；`resources.subagent_protocol` 只负责把 `spawn_job`、`wait_job`�
 - 共享写入和有依赖 job 必须按所选写入模式串行提交。只读或写域互斥的 job 才能并行。
 - 不使用文件出现、文本自报或固定轮询次数代替宿主原生终态。
 - 失败、取消、等待和容量不足不得自动转成内联重试。
+- 同一 `job_id` 在同一 fixed point、同一 `prompt_source` 与 `read_scope` 未变化时不得重复派发：复用上一次成功 job 的结果或产物；只有输入、产物或 fixed point 发生实质变化时才重新派发，并在日志/结果中说明变更原因，避免 review → fix → review 循环中反复启动同名前缀的子代理。
 
 ## 4. 通用最终结果
 

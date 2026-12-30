@@ -35,6 +35,7 @@ Single 命令。它只负责跨仓派发，不复制 Propose、Apply 或 Archive
 `invocation_trigger=agent_workflow`。同时显式传递根入口已解析的 `metrics_trigger`：根入口为
 Propose --loop 时是 `loop`，用户直接执行 Workspace 公共命令时是 `user_command`。
 `invocation_trigger` 仅控制自动调度时的授权交互，不能作为 `metrics.py --trigger` 的值。
+message 中还必须附带 `reference/tool-semantics.md` 的「输出预算」要求（搜索限流、按行段读文件、测试只保留失败摘要、单次输出约 8K 字符内），并要求子任务复用父流程已读事实、不重复整仓扫描。
 子任务按以下步骤执行：
 
 1. 把所有 repo-local 工具调用的工作目录固定为 `ownership_root`，完整读取

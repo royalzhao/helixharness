@@ -7,7 +7,7 @@ Claude Code 插件 hook。
 |---|---|
 | `read_file` | 使用 `exec_command` 的只读文件命令读取确定路径 |
 | `edit_file` | 使用 `apply_patch`，并保留 sandbox、写域与单写者约束 |
-| `run_command` | 使用 `exec_command` 并保留真实退出状态；需要额外权限时只申请当前动作最小范围 |
+| `run_command` | 使用 `exec_command` 并保留真实退出状态；需要额外权限时只申请当前动作最小范围；命令必须遵守下方“输出预算”约定 |
 | `invoke_skill` | 使用原生 Skill 发现机制和当前 plugin 限定入口；把 `invoke_skill(name)` 显式映射为 `$helix:{name}` 调用 |
 | `spawn_job` | 遵守 `reference/codex-subagent-runtime-protocol.md` 和命令 Dispatch Contract |
 | `wait_job` | 使用 `wait_agent` 等待已派发 job 的真实终态，并校验返回身份与产物 |
@@ -19,6 +19,16 @@ Claude Code 插件 hook。
 
 `CODEX_THREAD_ID`、rollout 路径、`spawn_agent` 和运行时 handle 继续作为 Codex
 适配器细节，不得进入共享工作流。
+
+## 输出预算
+
+Codex 会话的上下文成本主要来自工具输出，以下约定与 `reference/tool-semantics.md` 的“输出预算”一致：
+
+- `exec_command` 必须设置较小的 `max_output_tokens`，并用 `head` / `tail` / `--max-count` / `sed -n 'a,bp'` 限定输出；不要靠宿主截断来兜底。
+- `rg` 必须带 `-n` 和 `--max-count` 或管道 `head`；多模式搜索合并成一次调用，不按关键词逐个扫描。
+- 测试、lint 与构建命令输出重定向到 `/tmp/*.log`，只 `tail` 失败摘要；同一轮不重复执行完整测试套件。
+- `apply_patch` 成功后不重读整个文件，用 `git diff --stat` 或 `git diff -- {path}` 查看变更。
+- 单次 `exec_command` 输出超过约 8K 字符时视为失控，改用更窄的查询或分段读取。
 
 ## 用户决策与等待
 

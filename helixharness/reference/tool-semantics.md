@@ -28,6 +28,16 @@ Claude Code 投影使用公共命令声明的 Agent/Task 数量、依赖、并�
 共享 command 中的 `subagent_type="general-purpose"` 表示“通用子代理”语义；只有宿主 schema
 真实支持该参数时才传入原字段，其他宿主按 `resources.subagent_protocol` 映射为自身通用类型。
 
+## 输出预算
+
+工具输出会留在上下文并随每次请求重复发送，所有 `run_command` / `read_file` 都必须有界：
+
+- 搜索：`rg` / `grep` 默认加 `-n`、`--max-count` 或 `| head -n {N}`；先定位再读，不整仓 dump。
+- 读文件：优先 `sed -n 'a,bp'`、`rg -n {符号}` 或按行段读取，不 `cat` 整文件；同一文件修改后只重读变更段或 `git diff`，不复读全文。
+- 测试 / lint / 构建：只输出失败或摘要（如 `| tail -60`、`--bail`、`--silent`），长日志重定向到临时文件，失败时再 `tail`；不在同一轮重复运行完整测试套件。
+- 单次命令输出建议限制在 8K 字符以内；多条只读命令合并执行时，合并后的输出同样受限，不能把多个大输出拼成一条。
+- 大文档（知识库叶子、扫描清单等）按标题、关键词或行号分段读取，不整篇载入。
+
 ## 边界
 
 工具语义映射不覆盖项目入口文件、settings/hooks、telemetry 会话采集、安装更新、

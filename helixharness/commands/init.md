@@ -608,4 +608,8 @@ hooks 清单指 `docs/hooks/` 中的生成文档，不是 Host Kit settings；�
 - **生成的 `docs/knowledge/` 必须支持后续命令按需加载** — 生成唯一根索引 `docs/knowledge/index.md`，直接索引所有叶子文件（含子目录下的），后续命令按 `reference/loading-protocol.md` 协议按需加载
 - **不捏造信息** — 无法确认的内容必须标 `<!-- TODO: 待确认 -->`
 
+## 输出预算
+
+本命令及派发的扫描/引导子代理在所有命令、搜索、文件读取和测试输出上遵守 `reference/tool-semantics.md` 的「输出预算」：`rg` / `grep` 带 `-n`、`--max-count` 或 `| head -n`；读文件按行段或符号定位，不整文件 `cat`；扫描子代理保留摘要与关键计数，不把整份文件或完整命令输出写入上下文；单次命令输出控制在约 8K 字符内；派发子代理时在 spawn message 中附上同一输出预算要求。
+
 宿主资源声明：`resources.runtime`、`resources.subagent_protocol`、`resources.telemetry_protocol`、`resources.project_config`、`resources.project_hooks`。

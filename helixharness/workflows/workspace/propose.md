@@ -8,6 +8,8 @@ description: "Workspace Propose：生成唯一跨仓概要设计，并调度各�
 
 第一次派发子仓前，必须完整读取并执行 `reference/workspace-repo-dispatch.md`、`reference/subagent-runtime-protocol.md` 与当前 Host Context 的 `resources.subagent_protocol`。`workspace-plan` 返回的结构化 RepoJob 是本流程的 Dispatch Contract；必须通过 Host Kit 的 `spawn_job` / `wait_job` 映射实际派发、校验 Router identity、等待原生终态并执行父级 completion check，不能把 slash-command 字符串当 shell 命令或仅展示给用户。
 
+Coordinator 及派发的 RepoJob 遵守 `reference/tool-semantics.md` 的「输出预算」：`rg`/`grep` 带 `-n`、`--max-count` 或 `| head`；读文件按行段或符号定位，不整文件 `cat`；单次命令输出控制在约 8K 字符内；派发子代理时在 spawn message 中附上同一输出预算要求，子代理复用父流程已读事实，不重复整仓扫描或重读同批文件。
+
 ## 1. 身份与安全前置
 
 在读取需求或写业务工件前，确认 Workspace 根的 `helixharness.workspace.yaml` 是 regular non-symlink file，并执行 registry 解析。所有 repo key、路径和读写模式只来自 registry 与用户确认的跨仓范围；禁止扫描目录猜测仓库、跟随 symlink 或把需求文档中的仓库名直接当成本地路径。

@@ -38,6 +38,16 @@ $ARGUMENTS
 
 公共命令不写业务工件；只有所选工作流可按自身合同写入。宿主资源声明：`resources.runtime`、`resources.subagent_protocol`、`resources.telemetry_protocol`。
 
+## 3. 输出预算
+
+本命令、所选工作流及派发的子代理在所有命令、搜索、文件读取和测试输出上遵守 `reference/tool-semantics.md` 的「输出预算」：
+
+- `rg` / `grep` 带 `-n`、`--max-count` 或 `| head -n`；读文件按 `sed -n 'a,bp'` 或符号定位分段读取，不整文件 `cat`。
+- 测试、lint、构建只保留失败摘要或尾部输出；长日志写临时文件，失败时再 `tail`；同一轮不重复执行完整测试套件。
+- 单次命令输出控制在约 8K 字符内；多条只读命令合并执行时，合并后的输出同样受限。
+- 文件修改后只重读变更段或用 `git diff`，不复读整文件；大文档按标题、关键词或行号分段读取。
+- 派发子代理时在 spawn message 中附上同一输出预算要求；子代理复用父流程已读事实，不重复整仓扫描或重读同批文件。
+
 ## 用法
 
 `/helix:archive <name> [--commit|--no-commit]`。提交选择原样交给所选工作流。`--no-commit` 将提交决定延后到归档后的最终选择，本身不授权 commit 或 push；Workspace 必须把该参数传给每个子仓。`--commit` 只授权封存的 Apply Scope 本地提交，不授权 push。未传 flag 时按工作流询问。
